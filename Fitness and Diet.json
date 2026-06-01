@@ -1,0 +1,414 @@
+{
+  "name": "Fitness and Diet",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const weight = Number($input.first().json.Weight);\nconst height = Number($input.first().json.Height) / 100;\n\nconst bmi = weight / (height * height);\n\nlet category = \"\";\n\nif (bmi < 18.5) {\n category = \"Underweight\";\n}\nelse if (bmi < 25) {\n category = \"Normal\";\n}\nelse if (bmi < 30) {\n category = \"Overweight\";\n}\nelse {\n category = \"Obese\";\n}\n\nreturn [{\n json:{\n   ...$json,\n   BMI: bmi.toFixed(2),\n   BMICategory: category\n }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        112
+      ],
+      "id": "7b8e41f4-5892-4e1a-b53a-f4ae5546e9ef",
+      "name": "BMI Calculator"
+    },
+    {
+      "parameters": {
+        "jsCode": "const age = Number($input.first().json.Age);\nconst weight = Number($input.first().json.Weight);\nconst height = Number($input.first().json.Height);\nconst gender = $input.first().json.Gender;\n\nlet bmr;\n\nif(gender===\"Male\"){\n bmr = (10*weight)+(6.25*height)-(5*age)+5;\n}\nelse{\n bmr = (10*weight)+(6.25*height)-(5*age)-161;\n}\n\nreturn [{\n json:{\n  ...$json,\n  Calories: Math.round(bmr)\n }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        112
+      ],
+      "id": "721c3cca-346d-4fa3-9daf-e5a6ffe6d514",
+      "name": "BMR Calculator"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        320
+      ],
+      "id": "be322e2d-0353-446f-9081-57a57098ed8f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "5EzSPuDdiBUO4VmA",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "PERSONAL FITNESS AND DIET PLANNER",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Age",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Gender",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Male"
+                  },
+                  {
+                    "option": "Female"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Weight",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Height",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Fitness Goal",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Weight  Loss"
+                  },
+                  {
+                    "option": "Weight Gain"
+                  },
+                  {
+                    "option": "Maintenance"
+                  },
+                  {
+                    "option": "Muscle Building"
+                  },
+                  {
+                    "option": "Fat Loss"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Activity Level",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Sedentary"
+                  },
+                  {
+                    "option": "Moderate"
+                  },
+                  {
+                    "option": "Active"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -112,
+        112
+      ],
+      "id": "8f0b8df5-d1b1-43ae-9389-5280cede65ef",
+      "name": "On form submission",
+      "webhookId": "9c3096df-aef9-4b13-9352-b10cdec170bc"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a certified fitness coach and nutrition expert.\n\nUser Details:\n\nName: {{$json.Name}}\nAge: {{$json.Age}}\nGender: {{$json.Gender}}\nWeight: {{$json.Weight}} kg\nHeight: {{$json.Height}} cm\n\nBMI: {{$json.BMI}}\nBMI Category: {{$json.BMICategory}}\n\nCalories: {{$json.Calories}}\n\nGoal: {{$json[\"Fitness Goal\"]}}\nActivity Level: {{$json[\"Activity Level\"]}}\n\n\nGenerate:\n\n1. BMI Analysis\n2. Daily Calorie Target\n3. Breakfast Plan\n4. Lunch Plan\n5. Dinner Plan\n6. Healthy Snacks\n7. Water Intake Recommendation\n8. 7-Day Workout Schedule\n9. Sleep Recommendation\n10. Motivation Quote\n\nMake the report professional.\n\ngive the output only in steps(like 1,2,3,4)\n\ndont give in paragraph manner\n\ngive less matter",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        512,
+        112
+      ],
+      "id": "8fc99929-b66d-4aba-8ac5-1492f84d9cb7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1prbdwnyiR7LRwaWw6W8gE1DZAz3HGhr9mc-__yY8rV8/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1prbdwnyiR7LRwaWw6W8gE1DZAz3HGhr9mc-__yY8rV8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Weight": "={{ $('On form submission').item.json.Weight }}",
+            "Age": "={{ $('On form submission').item.json.Age }}",
+            "Height": "={{ $('On form submission').item.json.Height }}",
+            "Goal": "={{ $('On form submission').item.json['Fitness Goal'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Weight",
+              "displayName": "Weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Height",
+              "displayName": "Height",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "BMI",
+              "displayName": "BMI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calories",
+              "displayName": "Calories",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        112
+      ],
+      "id": "dc3c3c9a-9fc8-484b-8bdb-56388f9ae2a5",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QxkMxSo5SsOvHog0",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "vu.241fa04289@gmail.com",
+        "subject": "Your Personalized Fitness & Diet Report",
+        "message": "=Hello {{ $('On form submission').item.json.Name }},  Your personalized fitness report is ready.  BMI: {{ $('BMI Calculator').item.json.BMI }}  Calories: {{ $('BMR Calculator').item.json.Calories }} \n{{ $('AI Agent').item.json.output }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1296,
+        112
+      ],
+      "id": "d929e65e-9741-4815-ab7c-e45dc8d2f660",
+      "name": "Send a message",
+      "webhookId": "2e47f9b0-ba36-4181-b579-9287bb2cf6c3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "c5aHuTVHBJ26jL3i",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "html": "<h1>Personal Fitness Report</h1>\n\n<p>Name: {{$json.Name}}</p>\n<p>BMI: {{$json.BMI}}</p>\n<p>Calories: {{$json.Calories}}</p>\n\n<h2>AI Recommendation</h2>\n\n<p>{{$json.output}}</p>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        112
+      ],
+      "id": "641ad7c3-a766-4ea6-86e2-32d625548ccd",
+      "name": "HTML"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "BMI Calculator": {
+      "main": [
+        [
+          {
+            "node": "BMR Calculator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BMR Calculator": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "BMI Calculator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "54513fd5-23ec-451c-ab65-8824b2fa9dde",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "997a38f2ee6181bda97a27c4017349d220769094b5e02fa19c2b157a5f56c171"
+  },
+  "id": "86fMTpds8NiLoNJm",
+  "tags": []
+}
