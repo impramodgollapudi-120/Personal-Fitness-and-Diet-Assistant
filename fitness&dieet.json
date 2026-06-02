@@ -261,7 +261,7 @@
       "parameters": {
         "sendTo": "vu.241fa04289@gmail.com",
         "subject": "Your Personalized Fitness & Diet Report",
-        "message": "=Hello {{ $('On form submission').item.json.Name }},  Your personalized fitness report is ready.  BMI: {{ $('BMI Calculator').item.json.BMI }}  Calories: {{ $('BMR Calculator').item.json.Calories }} \n{{ $('AI Agent').item.json.output }}\n",
+        "message": "=<h2>Personal Fitness Report</h2>\n\n<p><b>Name:</b> {{ $('On form submission').item.json.Name }}</p>\n<p><b>BMI:</b> {{ $('BMI Calculator').item.json.BMI }}</p>\n<p><b>Calories:</b> {{ $('BMR Calculator').item.json.Calories }}</p>\n\n<pre style=\"font-family: Arial; white-space: pre-wrap;\">\n{{ $('AI Agent').item.json.output }}\n</pre>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -404,7 +404,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ea77cfb4-f874-41a8-9980-5c676c78456c",
+  "versionId": "3ce9d03f-f195-4475-b7a2-718c0f47ebca",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "e4bc023f8eec84e21b29dd3582f8d9d25aa670b93b83b78cc4359cd463428a6f"
